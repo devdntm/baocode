@@ -61,7 +61,9 @@ cp -R ../baocode/packages/bao_iroh/build/prebuilt/. packages/bao_iroh/build/preb
 
 Tests: not the whole suite (slow, see CLAUDE.md). Run the fork's (`test/fork test/plan test/ide/cursor_layout test/integrations`), the tests of the shared files and features (`test/kernel_test.dart test/transcript_test.dart test/sidebar_test.dart test/sidebar test/composer_test.dart …`), and upstream's changed tests (`git diff --name-only <base> upstream/main -- test | grep _test.dart`). Run them in the background and wait for the result.
 
-A failure is the merge's only if it passes on both sides alone. Check it on pure upstream in a second worktree (`git worktree add --detach ../baocode-upstream-check upstream/main`, same setup) and on `main`. Known failures on both as of 1.9.4: `transcript_test.dart` "a turn done is timed on its message" (time zone), and `composer_test.dart` "an edit stays open while another conversation is visited" (upstream's semantics tree check).
+A failure is the merge's only if it passes on both sides alone. Check it on pure upstream in a second worktree (`git worktree add --detach ../baocode-upstream-check upstream/main`, same setup) and on `main`. Known failures on upstream itself as of 2.0.0: `transcript_test.dart` "a turn done is timed on its message" (time zone), `composer_test.dart` "an edit stays open while another conversation is visited" (its semantics tree check) and "caret is text-height, centered on the line, never clipped". Some tests time out only in a long run, under load, and pass alone on both sides (`cursor_rules_import_test.dart` "the dialog…", `explorer_clipboard_test.dart`, `settings_transfer_test.dart`): run a failure alone before blaming the merge.
+
+Under zsh a list of test files kept in a variable is one word: pass it through `bash -c` or `${=files}`, or the run reports one unloadable path.
 
 Format check as CI does, on what differs from upstream:
 
