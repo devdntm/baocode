@@ -84,6 +84,15 @@ cd - && git worktree remove --force ../baocode-merge-check
   нужен и `x86_64-apple-darwin`, а в установленном приложении только arm64:
   для неё нужен `rustup`.
 
+  Без `rustup`, когда `rust/` изменился (как в 2.0.10), обе библиотеки берутся
+  из DMG того релиза upstream, с которым `rust/` совпадает
+  (`BaoCode-<версия>-arm64.dmg` и `-x64.dmg` на странице релиза): образ
+  монтируется только для чтения (`hdiutil attach -readonly -nobrowse`),
+  подпись сверяется с установленным BaoCode (`codesign -dv`, TeamIdentifier
+  `77SLP2NCVR`), наличие новых функций — через `nm -gU`, затем
+  `Contents/Frameworks/bao_iroh.framework/Versions/A/bao_iroh` копируется в
+  `prebuilt/<target>/libbao_iroh.dylib`.
+
 ## Точки `// fork:` в upstream-файлах
 
 Найти все: `git grep -n "// fork:" -- lib test`.
@@ -120,7 +129,7 @@ cd - && git worktree remove --force ../baocode-merge-check
 | `lib/main.dart` | `ChatLook.follow` (`chat.look`), `ScrollMomentum.follow` (`workbench.scroll.momentum`), `gestureSettings` окна (порог трекпада) |
 | `lib/theme/app_theme.dart` | `buildAppTheme`: при `chat.look: cursor` текст темы с трекингом macOS (`CursorType.theme`); `codeStyle`/`uiCodeStyle` без межбуквенного интервала; `textFaint` от текста темы, где она его не задаёт |
 | `lib/chat/widgets/markdown_view.dart` | `baseStyle`/`codeStyle` Cursor; `MarkdownOptions.chat()` и `cursorLook`: отступы блоков, заголовки, жирный, списки, отступы вокруг встроенного кода |
-| `lib/chat/widgets/inline_code.dart` | плашка встроенного кода Cursor: цвет, радиус, одна на строку |
+| `lib/chat/widgets/inline_code.dart` | плашка встроенного кода Cursor: цвет, радиус (одна на строку — upstream'овский `mergeLineRects` с 2.0.10, своя склейка форка убрана как дубль) |
 | `lib/chat/widgets/code_citation.dart` | блок кода Cursor: фон, рамка, радиус, без заголовка (`_plain`), отступы |
 | `lib/chat/composer/composer.dart` | `_minEditorHeight`: на строку ниже при `chat.look: cursor` |
 | `lib/chat/composer/composer_picker.dart` | `_buildPill`: режим — `CursorModePill` при `chat.look: cursor` |
@@ -339,7 +348,10 @@ CSS самого Cursor (`/Applications/Cursor.app/.../workbench.*.css`, `.rende
   самого длинного слова), текст переносится; где не влезают и слова, они
   рвутся, как у Cursor ([`cursor_table.dart`](../lib/fork/cursor_table.dart);
   в markdown — `MarkdownEditorStyle.fitTables`). Шапка без заливки, линии
-  бледные, радиус 10.
+  бледные, радиус 10. С 2.0.10 у upstream есть свой перенос (Word Wrap в
+  контекстном меню переполненной таблицы, `SidewaysWrap`); в виде Cursor
+  таблица и так влезает, а где не влезают слова, прокручивается и
+  переносится, как у upstream (`_TableState.build`: `card`, `scrolling`).
 - **Блоки кода.** В чате — на фоне чата, рамка цвета текста 10%, радиус 10,
   без строки с языком (язык только подсвечивает; копирование — по наведению;
   у цитаты файла заголовок остаётся), строки не переносятся

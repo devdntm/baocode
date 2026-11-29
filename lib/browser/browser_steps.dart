@@ -17,8 +17,8 @@ import '../fork/browser/fork_browser.dart';
 import '../fork/fork_strings.dart';
 import '../ide/ide_menu.dart';
 
-/// The browser's icon (Basil's chrome-solid), a browser step's.
-const browserIcon = 'assets/icons/chrome-solid.svg';
+/// The browser's icon (Lucide's chrome), a browser step's.
+const browserIcon = 'assets/icons/lucide-chrome.svg';
 
 /// What a call of a browser tool is about, in a few words: its step's
 /// line after the verb, when the agent did not say it. From its input and,
